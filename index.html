@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#060b10">
+<meta name="description" content="Sơn Hải Ký: game tu tiên sinh tồn giữa ngũ hành và yêu thú.">
+<title>Sơn Hải Ký</title>
+</head>
+<body>
+<div id="app">
+  <canvas id="gameCanvas" aria-label="Chiến trường Sơn Hải Ký"></canvas>
+
+  <section id="titleScreen" class="screen title-screen">
+    <div class="title-top">
+      <button id="btnCodex" type="button" class="ghost-btn">Ký ức Sơn Hải</button>
+      <button id="btnMuteTitle" type="button" class="icon-btn">♪</button>
+    </div>
+    <div class="title-main">
+      <div class="seal" aria-hidden="true">海</div>
+      <h1 class="title-logo" aria-label="Sơn Hải Ký"><span>Sơn</span> <span>Hải</span> <span>Ký</span></h1>
+      <p class="title-sub">Một kiếp tu hành giữa núi và biển</p>
+      <p class="title-desc">Chọn đạo nhân, luyện công pháp ngũ hành, vượt yêu vương và đón thiên kiếp.</p>
+      <button id="btnToSelect" type="button" class="primary-btn title-cta">Khai mở kiếp tu</button>
+      <p id="titleBest" class="title-best"></p>
+    </div>
+    <footer class="title-foot">
+      <span>Chạm và kéo, hoặc dùng WASD / phím mũi tên để di chuyển</span>
+      <span id="titleMuteNote" class="title-mute-note"></span>
+    </footer>
+  </section>
+
+  <section id="selectScreen" class="screen select-screen hidden">
+    <header class="screen-head">
+      <button id="btnBackTitle" type="button" class="ghost-btn">Quay lại</button>
+      <h2>Chọn đạo nhân</h2>
+      <div class="head-right"></div>
+    </header>
+    <div id="charCards" class="char-cards"></div>
+    <div class="diff-block">
+      <div class="block-title">Kiếp nạn</div>
+      <div id="diffRow" class="diff-row"></div>
+      <p id="diffDesc" class="diff-desc"></p>
+    </div>
+    <div class="select-foot">
+      <button id="btnStartRun" type="button" class="primary-btn big">Nhập Sơn Hải</button>
+      <p class="select-hint">Khi đột phá, chọn một trong ba cơ duyên (phím 1, 2, 3). Nhấn P hoặc Esc để tạm dừng.</p>
+    </div>
+  </section>
+
+  <div id="hud" class="hud hidden" aria-hidden="true">
+    <div class="hud-top">
+      <div class="hud-left">
+        <div class="avatar-wrap"><canvas id="hudAvatar"></canvas></div>
+        <div class="hud-bars">
+          <div class="hud-name"><span id="hudCharName"></span><span id="hudRealm" class="realm-chip"></span></div>
+          <div class="bar hp"><div id="hpGhost" class="ghost"></div><div id="hpFill" class="fill"></div><span id="hpText" class="bar-text"></span></div>
+          <div class="bar xp"><div id="xpFill" class="fill"></div><span id="xpText" class="bar-text"></span></div>
+        </div>
+      </div>
+      <div class="hud-right">
+        <button id="btnMuteHud" type="button" class="icon-btn">♪</button>
+        <button id="btnPause" type="button" class="icon-btn" aria-label="Tạm dừng">Ⅱ</button>
+      </div>
+    </div>
+    <div class="hud-meta"><span id="hudRegion"></span><i>✦</i><span id="hudTime">00:00</span><i>✦</i><span id="hudPhase"></span></div>
+    <div id="bossBar" class="boss-bar hidden">
+      <div class="boss-head"><span id="bossName"></span><span id="bossTitle"></span><span id="bossElem" class="boss-elem"></span></div>
+      <div class="boss-track"><div id="bossGhost" class="ghost"></div><div id="bossFill" class="fill"></div></div>
+    </div>
+    <div class="hud-bottom">
+      <div id="fusionBar" class="fusion-bar"></div>
+      <div id="spellBar" class="spell-bar"></div>
+    </div>
+  </div>
+
+  <div id="bannerLayer" class="banner-layer" aria-live="polite"></div>
+  <div id="memoryToast" class="memory-toast hidden" role="status"></div>
+
+  <div id="upgradeOverlay" class="overlay upgrade-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="upTitle">
+    <div class="up-wrap">
+      <p id="upKicker" class="up-kicker"></p>
+      <h2 id="upTitle" class="up-title"></h2>
+      <p id="upSub" class="up-sub"></p>
+      <div id="cardRow" class="card-row"></div>
+      <p class="up-hint">Chạm vào thẻ hoặc nhấn 1, 2, 3</p>
+    </div>
+  </div>
+
+  <div id="pauseOverlay" class="overlay hidden" role="dialog" aria-modal="true">
+    <div class="panel pause-panel">
+      <h2>Tạm dừng</h2>
+      <p id="pauseStats" class="p-sub"></p>
+      <div class="btn-col">
+        <button id="btnResume" type="button" class="primary-btn">Tiếp tục</button>
+        <button id="btnPauseMute" type="button" class="ghost-btn">Âm thanh: Bật</button>
+        <button id="btnRestartPause" type="button" class="ghost-btn">Chơi lại</button>
+        <button id="btnQuitPause" type="button" class="ghost-btn">Về màn hình chính</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="resultOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="resTitle">
+    <div class="panel result-panel">
+      <p id="resKicker" class="p-kicker"></p>
+      <h2 id="resTitle"></h2>
+      <p id="resSub" class="p-sub"></p>
+      <div class="res-score"><span>Điểm kiếp này</span><strong id="resScore">0</strong><em id="resScoreNote"></em></div>
+      <div id="resStats" class="res-stats"></div>
+      <div id="resMemories" class="res-memories"></div>
+      <div class="btn-row">
+        <button id="btnRetry" type="button" class="primary-btn">Chơi lại</button>
+        <button id="btnChangeChar" type="button" class="ghost-btn">Đổi đạo nhân</button>
+        <button id="btnToTitle" type="button" class="ghost-btn">Màn hình chính</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="codexModal" class="overlay hidden" role="dialog" aria-modal="true">
+    <div class="panel codex-panel">
+      <div class="codex-head">
+        <h2>Ký ức Sơn Hải</h2>
+        <button id="btnCloseCodex" type="button" class="ghost-btn">Đóng</button>
+      </div>
+      <p id="codexCount" class="codex-count"></p>
+      <div id="codexList" class="codex-list"></div>
+      <div class="codex-fx">
+        <h3>Pháp thuật trong game</h3>
+        <ul id="fxList" class="fx-list"></ul>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
